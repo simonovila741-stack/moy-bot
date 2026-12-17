@@ -489,7 +489,7 @@ def api_port_export():
         if sym in crypto:
             usd, nm = crypto[sym]["price"] * amt, crypto[sym]["name"]
         elif sym in metals:
-usd, nm = metals[sym]["ounce"] * amt, metals[sym]["name"]
+            usd, nm = metals[sym]["ounce"] * amt, metals[sym]["name"]
         elif sym in cur:
             usd, nm = amt * cur[sym]["rate"] / usd_rate, cur[sym]["name"]
         else:
