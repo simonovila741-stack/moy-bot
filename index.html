@@ -1,325 +1,467 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Курс Валют Pro</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <style>
-  :root {
-    --bg: var(--tg-theme-bg-color, #0e1621);
-    --text: var(--tg-theme-text-color, #fff);
-    --hint: var(--tg-theme-hint-color, #6d7f93);
-    --accent: #2ea6ff;
-    --card: #1b2a3b;
-    --up: #4dd97a;
-    --down: #ff6b6b;
-    --line: #33475e;
-  }
-  * { margin: 0; box-sizing: border-box; font-family: -apple-system, "Segoe UI", sans-serif; }
-  body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
-  .header { padding: 20px 16px 14px;
-            background: linear-gradient(135deg, #1d4ed8, #0e1621);
-            border-radius: 0 0 24px 24px; }
-  .header h1 { font-size: 22px; font-weight: 700; }
-  .header .sub { color: #b9d2ff; font-size: 13px; margin-top: 4px; }
-  .wrap { padding: 16px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-  .tab { flex: 1; text-align: center; padding: 10px; border-radius: 14px;
-         background: var(--card); color: var(--hint); font-weight: 600;
-         cursor: pointer; border: none; font-size: 14px; }
-  .tab.active { background: var(--accent); color: #fff; }
-  .card { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
-  label { color: var(--hint); font-size: 12px; display: block; margin-bottom: 8px; }
-  .row { display: flex; gap: 10px; align-items: center; }
-  input, select { background: var(--bg); border: 1px solid var(--line);
-                  color: var(--text); border-radius: 12px; padding: 12px;
-                  font-size: 16px; width: 100%; outline: none; }
-  .result { font-size: 26px; font-weight: 700; margin-top: 12px; }
-  .swap { background: var(--accent); border: none; color: #fff; border-radius: 50%;
-          width: 40px; height: 40px; font-size: 18px; cursor: pointer; flex-shrink: 0; }
-  .btn { background: var(--accent); color: #fff; border: none; border-radius: 12px;
-         padding: 12px; width: 100%; font-size: 15px; font-weight: 600;
-         cursor: pointer; margin-top: 10px; }
-  .chip { background: var(--bg); border: none; color: var(--text); padding: 8px 14px;
-          border-radius: 20px; font-size: 14px; cursor: pointer; white-space: nowrap; }
-  .chip.active { background: var(--accent); }
-  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
-  .item { display: flex; justify-content: space-between; align-items: center;
-          padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
-  .item:last-child { border-bottom: none; }
-  .item .name { font-size: 15px; font-weight: 600; }
-  .item .unit { color: var(--hint); font-size: 12px; }
-  .item.selected { background: rgba(46, 166, 255, .12); border-radius: 12px; padding: 12px; }
-  .price { font-size: 15px; font-weight: 600; text-align: right; }
-  .delta { font-size: 14px; font-weight: 600; }
-  .delta.up { color: var(--up); }
-  .delta.down { color: var(--down); }
-  .alert-item { display: flex; justify-content: space-between; align-items: center;
-                padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-  .del { background: none; border: none; color: var(--down); font-size: 16px; cursor: pointer; }
-  canvas { max-width: 100%; }
-  .hidden { display: none; }
-  .search { margin-bottom: 10px; }
-  .group-title { color: var(--hint); font-size: 12px; text-transform: uppercase;
-                 letter-spacing: 1px; margin: 12px 0 4px; }
+  :root{--bg:#0f1522;--card:#1a2334;--card2:#22304a;--tx:#e8eefc;--mut:#8fa3c8;
+        --acc:#2f7bff;--grn:#31c48d;--red:#f05252;--gold:#f5b940}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
+  body{background:var(--bg);color:var(--tx);padding:16px;max-width:640px;margin:0 auto;padding-bottom:76px}
+  h1{font-size:20px;margin-bottom:2px}
+  .sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+  .badge{display:inline-block;background:rgba(245,185,64,.15);color:var(--gold);
+         border-radius:8px;padding:2px 8px;font-size:11px;font-weight:600;margin-left:6px}
+  .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h3{font-size:14px;margin-bottom:8px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #26334d}
+  .row:last-child{border:0}
+  .row .main{flex:1;cursor:pointer}
+  .row b{font-size:15px}.row .sm{color:var(--mut);font-size:12px}
+  .up{color:var(--grn)}.dn{color:var(--red)}
+  .star{background:none;border:0;cursor:pointer;font-size:17px;color:#55688f;padding:0 6px}
+  .star.on{color:#f5b940}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .stat{background:var(--card2);border-radius:10px;padding:10px}
+  .stat .l{color:var(--mut);font-size:11px}.stat .v{font-size:14px;margin-top:3px}
+  input,select{background:var(--card2);border:1px solid #2c3b5c;color:var(--tx);border-radius:10px;padding:10px;font-size:15px;width:100%}
+  .btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px;font-size:14px;cursor:pointer;width:100%;margin-top:8px}
+  .btn2{background:var(--card2);color:var(--tx);border:0;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:12px}
+  .btnGold{background:var(--gold);color:#1a2334;border:0;border-radius:10px;padding:11px;font-size:14px;cursor:pointer;width:100%;margin-top:8px;font-weight:600}
+  .pills{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+  .pills button{flex:1;background:var(--card2);border:0;color:var(--mut);border-radius:8px;padding:8px 0;cursor:pointer;font-size:13px;min-width:48px}
+  .pills button.on{background:var(--acc);color:#fff}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:20;align-items:flex-end}
+  .modal.open{display:flex}
+  .sheet{background:var(--bg);width:100%;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px}
+  .pct{display:inline-block;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:600}
+  .pct.p{background:rgba(49,196,141,.15)}.pct.m{background:rgba(240,82,82,.15)}
+  .newsline{font-size:13px;padding:5px 0}
+  .sum{font-size:13px;color:var(--mut);margin-top:6px}
+  .del{background:none;border:0;color:var(--red);cursor:pointer;font-size:16px}
+  .wstat{display:flex;justify-content:space-between;align-items:center;padding:7px 0}
+  #bnav{position:fixed;bottom:0;left:0;right:0;background:#131b2c;border-top:1px solid #26334d;
+        display:flex;z-index:15;padding:6px 0 10px}
+  #bnav button{flex:1;background:none;border:0;color:var(--mut);font-size:11px;cursor:pointer;padding:4px 0}
+  #bnav button .ic{font-size:20px;display:block}
+  #bnav button.on{color:var(--acc)}
+  .page{display:none}
+  .page.on{display:block}
 </style>
 </head>
 <body>
-  <div class="header">
-    <h1>💱 Курс Валют Pro</h1>
-    <div class="sub">Валюты • золото • нефть • медь • газ • крипта</div>
+
+<div class="head">
+  <div><h1>📊 Курс Валют Pro<span class="badge" id="proBadge" style="display:none">⭐ PRO</span></h1>
+       <div class="sub" id="upd">загрузка…</div></div>
+  <button class="btn2" onclick="share()">↗ Поделиться</button>
+</div>
+[17.12.2026 12:45] 𝙸𝚖𝚙𝚘𝚛𝚝ant: <!-- ГЛАВНАЯ -->
+<div class="page on" id="p-home">
+  <div class="card">
+    <h3>Рынок сейчас</h3>
+    <div class="wstat"><span>💵 Доллар</span><b id="wUsd">—</b></div>
+    <div class="wstat"><span>₿ Биткоин</span><b id="wBtc">—</b></div>
+    <div class="wstat"><span>🥇 Золото (унция)</span><b id="wGold">—</b></div>
   </div>
-  <div class="wrap">
-    <div class="tabs">
-      <button class="tab active" id="tabCur" onclick="switchTab('cur')">Валюты</button>
-      <button class="tab" id="tabRaw" onclick="switchTab('raw')">Сырьё и крипта</button>
-    </div>
-    <div id="viewCur">
-      <div class="card">
-        <label>Конвертер</label>
-        <div class="row">
-          <input id="amount" type="number" value="100" inputmode="decimal">
-          <button class="swap" onclick="swap()">⇄</button>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <select id="from"></select>
-          <select id="to"></select>
-        </div>
-        <div class="result" id="result">—</div>
-      </div>
-
-      <div class="card">
-        <label>Все курсы к рублю — нажми для графика</label>
-        <input class="search" id="search" type="text" placeholder="Поиск валюты…"
-               oninput="renderCurrencies()">
-        <div id="curList"></div>
-      </div>
-    </div>
-
-    <div id="viewRaw" class="hidden">
-      <div class="card">
-        <label>Сырьё и крипта — нажми для графика</label>
-        <div id="marketList"></div>
-      </div>
-      <div class="card">
-        <label>Драгметаллы ЦБ — ₽ за грамм</label>
-        <div id="metalList"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <label>График за 30 дней: <span id="chartName">USD/RUB</span></label>
-      <canvas id="chart" height="200"></canvas>
-    </div>
-
-    <div class="card">
-      <label>Мои алерты</label>
-      <div class="row">
-        <select id="alertCode"></select>
-        <input id="alertValue" type="number" placeholder="Цена" style="width:110px">
-      </div>
-      <div class="row" style="margin-top:10px">
-        <button class="chip" id="dirBelow" onclick="setDir('ниже')">Ниже</button>
-        <button class="chip" id="dirAbove" onclick="setDir('выше')">Выше</button>
-      </div>
-      <button class="btn" onclick="addAlert()">🔔 Создать алерт</button>
-      <div id="alertList" style="margin-top:10px"></div>
-    </div>
+  <div class="card" id="premCard" style="display:none">
+    <h3>⭐ Премиум за 25 звёзд</h3>
+    <div class="sum">Прогноз на 30 дней, топ-5 сигналов рынка, значок PRO и приоритетная поддержка. Подписка на месяц.</div>
+    <button class="btnGold" onclick="openPremium()">Оформить премиум</button>
   </div>
+  <div class="card"><h3>🟢 Лидеры дня — нажми для графика</h3><div id="wUp"></div></div>
+  <div class="card"><h3>🔴 Аутсайдеры дня — нажми для графика</h3><div id="wDn"></div></div>
+  <div class="card"><h3>Новости рынка</h3><div id="news"></div></div>
+</div>
+
+<!-- ВАЛЮТЫ -->
+<div class="page" id="p-cur">
+  <div class="card">
+    <h3>Конвертер</h3>
+    <input id="cvAmt" type="number" value="100">
+    <div style="display:flex;gap:8px;margin:8px 0"><select id="cvA"></select><select id="cvB"></select></div>
+    <div id="cvRes" style="font-size:17px;font-weight:600">—</div>
+    <button class="btn" onclick="convert()">Перевести</button>
+  </div>
+  <div class="card"><h3>Курсы ЦБ РФ — нажми для графика</h3><div id="curList"></div></div>
+</div>
+
+<!-- КРИПТА -->
+<div class="page" id="p-cry">
+  <div class="card"><h3>Криптовалюты — нажми для графика и обзора</h3><div id="cryList"></div></div>
+</div>
+
+<!-- МЕТАЛЛЫ -->
+<div class="page" id="p-met">
+  <div class="card"><h3>Золото и серебро — нажми для графика и обзора</h3><div id="metList"></div></div>
+</div>
+
+<!-- ПОРТФЕЛЬ -->
+<div class="page" id="p-port">
+  <div class="card">
+    <h3>Сводка за неделю</h3>
+    <div id="portSum" class="sum">Добавь активы — и тут появится сводка.</div>
+    <button class="btn2" style="margin-top:8px" onclick="exportCsv()">⬇️ Выгрузить портфель (CSV)</button>
+  </div>
+  <div class="card">
+    <h3>Добавить актив</h3>
+    <div style="display:flex;gap:8px"><select id="pA" style="flex:1"></select>
+    <input id="pAmt" type="number" placeholder="Кол-во" style="flex:1"></div>
+    <button class="btn" onclick="addPort()">Добавить в портфель</button>
+    <div id="portList"></div>
+  </div>
+</div>
+
+<!-- нижнее меню -->
+<div id="bnav">
+  <button class="on" data-p="home"><span class="ic">🏠</span>Главная</button>
+  <button data-p="cur"><span class="ic">💱</span>Валюты</button>
+  <button data-p="cry"><span class="ic">₿</span>Крипта</button>
+  <button data-p="met"><span class="ic">🥇</span>Металлы</button>
+  <button data-p="port"><span class="ic">👛</span>Портфель</button>
+</div>
+
+<!-- карточка актива -->
+<div class="modal" id="m"><div class="sheet" id="sheet"></div></div>
 
 <script>
-const tg = Telegram.WebApp;
-tg.ready(); tg.expand();
-const uid = tg.initDataUnsafe?.user?.id || null;
+const BOT_LINK = 'https://t.me/KursValutProBot';
+const urlP = new URLSearchParams(location.search).get('uid');
+const uid = urlP || (window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe &&
+  Telegram.WebApp.initDataUnsafe.user ? Telegram.WebApp.initDataUnsafe.user.id : 0) ||
+  localStorage.getItem('uid') || 0;
+if (uid && !urlP) localStorage.setItem('uid', uid);
 
-const POPULAR = ["USD","EUR","CNY","GBP","KZT","AED","TRY","JPY"];
-const RU_NAMES = {
-  USD:"Доллар США", EUR:"Евро", CNY:"Юань", GBP:"Фунт",
-  KZT:"Тенге", AED:"Дирхам", TRY:"Лира", JPY:"Иена", RUB:"Рубль",
-  XAU:"Золото", XAG:"Серебро", XPT:"Платина", XPD:"Палладий"
-};
-const UNITS = {
-  "BZ=F":"$/барр","CL=F":"$/барр","GC=F":"$/унция","SI=F":"$/унция",
-  "HG=F":"$/фунт","NG=F":"$/MMBtu","BTC-USD":"$","ETH-USD":"$","TON-USD":"$"
-};
-const MARKET_ORDER = ["BZ=F","CL=F","GC=F","SI=F","HG=F","NG=F","BTC-USD","ETH-USD","TON-USD"];
-const METALS = ["XAU","XAG","XPT","XPD"];
+let D = null, sel = null, chartDays = '30', favs = [], isPro = false;
+const COLORS = ['#2f7bff', '#31c48d', '#f5b940', '#f05252'];
 
-let rates = {}, market = {}, dir = "ниже", chart = null, chartCode = "USD";
+const fmtN = n => n >= 1e12 ? (n/1e12).toFixed(2)+' трлн' : n >= 1e9 ? (n/1e9).toFixed(2)+' млрд' :
+  n >= 1e6 ? (n/1e6).toFixed(2)+' млн' : n >= 1000 ? Math.round(n).toLocaleString('ru-RU') : (+n).toFixed(2);
+const pct = v => { const c = v >= 0 ? 'up' : 'dn', s = v >= 0 ? '+' : '';
+  return <span class="pct ${c}">${s}${(+v).toFixed(2)}%</span>; };
+const esc = s => String(s).replace(/</g,'&lt;');
+document.getElementById('m').onclick = e => { if (e.target.id === 'm') closeM(); };
+function closeM(){ document.getElementById('m').classList.remove('open'); }
 
-function switchTab(t) {
-  document.getElementById("tabCur").classList.toggle("active", t === "cur");
-  document.getElementById("tabRaw").classList.toggle("active", t === "raw");
-  document.getElementById("viewCur").classList.toggle("hidden", t !== "cur");
-  document.getElementById("viewRaw").classList.toggle("hidden", t !== "raw");
+function openPremium(){
+  if (window.Telegram && Telegram.WebApp)
+    Telegram.WebApp.openTelegramLink(BOT_LINK + '?start=premium');
+  else window.open(BOT_LINK, '_blank');
+}
+  document.querySelectorAll('#bnav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#bnav button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.getElementById('p-' + b.dataset.p).classList.add('on');
+  window.scrollTo(0, 0);
+});
+
+function share(){
+  if (window.Telegram && Telegram.WebApp)
+    Telegram.WebApp.openTelegramLink('https://t.me/share/url?url=' + BOT_LINK +
+      '&text=Бот с курсами валют, крипты и золота 📊');
+  else if (navigator.clipboard) navigator.clipboard.writeText(BOT_LINK);
 }
 
-function nameOf(code) {
-  return RU_NAMES[code] || (market[code] ? market[code].name : code);
-}
-function unitOf(code) {
-  if (UNITS[code]) return UNITS[code];
-  return METALS.includes(code) ? "₽/г" : "₽";
-}
-
-function delta(price, prev) {
-  if (!prev) return "";
-  const d = (price - prev) / prev * 100;
-  const cls = d > 0 ? "up" : (d < 0 ? "down" : "");
-  const sign = d > 0 ? "▲" : (d < 0 ? "▼" : "•");
-  return <span class="delta ${cls}">${sign} ${Math.abs(d).toFixed(2)}%</span>;
+function allAssets(){
+  const out = {};
+  for (const s in D.currencies) out[s] = {name: D.currencies[s].name, type: 'cur'};
+  for (const s in D.crypto) out[s] = {name: D.crypto[s].name, type: 'cry'};
+  for (const s in D.metals) out[s] = {name: D.metals[s].name, type: 'met'};
+  return out;
 }
 
-async function load() {
-  [rates, market] = await Promise.all([
-    (await fetch("/api/rates")).json(),
-    (await fetch("/api/market")).json()
-  ]);
-
-  const codes = Object.keys(rates);
-  const opts = codes.map(c => <option>${c}</option>).join("");
-  document.getElementById("from").innerHTML = opts;
-  document.getElementById("to").innerHTML = opts;
-  document.getElementById("to").value = "RUB";
-
-  document.getElementById("chips")?.remove();
-  renderCurrencies();
-  renderMarket();
-  renderMetals();
-  fillAlertSelect();
-  convert(); drawChart(); renderAlerts();
-}
-function renderCurrencies() {
-  const q = (document.getElementById("search").value || "").toLowerCase();
-  const codes = Object.keys(rates)
-    .filter(c => c !== "RUB")
-    .filter(c => (RU_NAMES[c]  c).toLowerCase().includes(q)  c.toLowerCase().includes(q))
-    .sort((a, b) => POPULAR.indexOf(a) >= 0 ? -1 : (POPULAR.indexOf(b) >= 0 ? 1 : a.localeCompare(b)));
-  document.getElementById("curList").innerHTML = codes.map(c =>
-    <div class="item ${c === chartCode ? "selected" : ""}" onclick="setChart('${c}')">
-       <div><div class="name">${RU_NAMES[c] || c}</div><div class="unit">${c} · за 1 ${c}</div></div>
-       <div class="price">${rates[c].toLocaleString("ru-RU")} ₽<br>${delta(rates[c], rates["prev_" + c])}</div>
-     </div>).join("");
+function loadFavs(){
+  if (!uid) return;
+  fetch(/api/fav?uid=${uid}).then(r => r.json()).then(j => { favs = j.favs || []; render(); });
 }
 
-function renderMarket() {
-  const codes = MARKET_ORDER.filter(c => market[c]);
-  document.getElementById("marketList").innerHTML = codes.length
-    ? codes.map(c =>
-      <div class="item" onclick="setChart('${c.replace("=","")}')">
-         <div><div class="name">${market[c].name}</div><div class="unit">${market[c].unit}</div></div>
-         <div class="price">$${market[c].price.toLocaleString("ru-RU")}<br>${delta(market[c].price, market[c].prev)}</div>
-       </div>).join("")
-    : <div class="unit">Котировки загружаются…</div>;
+function toggleFav(sym, e){
+  e.stopPropagation();
+  if (!uid) return;
+  fetch(/api/fav?uid=${uid}&asset=${sym}, {method: favs.includes(sym) ? 'DELETE' : 'POST'})
+    .then(() => loadFavs());
 }
 
-function renderMetals() {
-  document.getElementById("metalList").innerHTML = METALS.filter(c => rates[c])
-    .map(c =>
-      <div class="item" onclick="setChart('${c}')">
-         <div><div class="name">${RU_NAMES[c]}</div><div class="unit">₽ за грамм</div></div>
-         <div class="price">${rates[c].toLocaleString("ru-RU")} ₽<br>${delta(rates[c], rates["prev_" + c])}</div>
-       </div>).join("");
+const starBtn = s => <button class="star ${favs.includes(s) ? 'on' : ''}" onclick="toggleFav('${s}',event)">${favs.includes(s) ? '★' : '☆'}</button>;
+
+function fillSelects(){
+  const a = allAssets();
+  for (const id of ['cvA','cvB','pA','aA']){
+    const el = document.getElementById(id); el.innerHTML = '';
+    for (const s in a) el.insertAdjacentHTML('beforeend',
+      <option value="${s}">${esc(a[s].name)} (${s})</option>);
+  }
+  document.getElementById('cvA').value = 'USD';
+  if (a.RUB) document.getElementById('cvB').value = 'RUB';
+  document.getElementById('pA').value = 'BTC';
+  document.getElementById('aA').value = 'BTC';
 }
 
-function fillAlertSelect() {
-  const cur = Object.keys(rates).filter(c => c !== "RUB");
-  const mk = MARKET_ORDER.filter(c => market[c]);
-  document.getElementById("alertCode").innerHTML =
-    cur.concat(mk).map(c =>
-      <option value="${c}">${nameOf(c)} (${unitOf(c)})</option>).join("");
+function convert(){
+  if (!D) return;
+  const amt = +document.getElementById('cvAmt').value || 0;
+  const a = document.getElementById('cvA').value, b = document.getElementById('cvB').value;
+  const usd = D.currencies.USD ? D.currencies.USD.rate : 90;
+  const toRub = (sym, v) => {
+    if (sym === 'RUB') return v;
+    if (D.currencies[sym]) return v * D.currencies[sym].rate;
+    if (D.crypto[sym]) return v * D.crypto[sym].price * usd;
+    if (D.metals[sym]) return v * D.metals[sym].ounce * usd;
+    return null;
+  };
+  const rub = toRub(a, amt);
+  if (rub == null) { document.getElementById('cvRes').textContent = '—'; return; }
+  let res;
+  if (b === 'RUB') res = rub;
+  else if (D.currencies[b]) res = rub / D.currencies[b].rate;
+  else if (D.crypto[b]) res = rub / usd / D.crypto[b].price;
+  else if (D.metals[b]) res = rub / usd / D.metals[b].ounce;
+  else res = null;
+  document.getElementById('cvRes').textContent =
+    res ? ${fmtN(amt)} ${a} = ${fmtN(res)} ${b} : '—';
 }
 
-function setChart(code) {
-  const real = code.endsWith("F") && code.indexOf("=") < 0 ? code + "=F" : code;
-  chartCode = real;
-  document.getElementById("chartName").textContent =
-    (UNITS[real] ? nameOf(real) + " ($)" : (METALS.includes(real) ? nameOf(real) + ", ₽/г" : nameOf(real) + "/RUB"));
-  renderCurrencies();
-  drawChart();
+function render(){
+  if (!D) return;
+  document.getElementById('upd').textContent =
+    'обновлено ' + new Date(D.updated * 1000).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+  document.getElementById('proBadge').style.display = isPro ? '' : 'none';
+  if (uid) document.getElementById('premCard').style.display = isPro ? 'none' : '';
+  fillSelects();
+
+  if (D.currencies.USD)
+    document.getElementById('wUsd').innerHTML = D.currencies.USD.rate.toFixed(2) + ' ₽ ' +
+      pct((D.currencies.USD.rate - D.currencies.USD.prev) / D.currencies.USD.prev * 100);
+  if (D.crypto.BTC)
+    document.getElementById('wBtc').innerHTML = '$' + fmtN(D.crypto.BTC.price) + ' ' + pct(D.crypto.BTC.ch24);
+  if (D.metals.GOLD)
+    document.getElementById('wGold').innerHTML = '$' + D.metals.GOLD.ounce.toFixed(0) + ' ' + pct(D.metals.GOLD.ch24);
+
+  const keys = Object.keys(D.crypto).sort((a, b) => D.crypto[b].ch24 - D.crypto[a].ch24);
+  const miniRow = s => { const c = D.crypto[s];
+    return <div class="wstat" style="cursor:pointer" onclick="openAsset('${s}')"><span>${esc(c.name)}</span><b>$${fmtN(c.price)} ${pct(c.ch24)}</b></div>; };
+  document.getElementById('wUp').innerHTML = keys.slice(0, 3).map(miniRow).join('');
+  document.getElementById('wDn').innerHTML = keys.slice(-3).reverse().map(miniRow).join('');
+
+  const byFav = (a, b) => (favs.includes(b) ? 1 : 0) - (favs.includes(a) ? 1 : 0);
+
+  const cl = document.getElementById('curList'); cl.innerHTML = '';
+  Object.keys(D.currencies).sort(byFav).slice(0, 25).forEach(s => {
+    const c = D.currencies[s];
+    const ch = c.prev ? (c.rate - c.prev) / c.prev * 100 : 0;
+    cl.insertAdjacentHTML('beforeend',
+      <div class="row">${starBtn(s)}<div class="main" onclick="openAsset('${s}')"><b>${esc(c.name)}</b><div class="sm">${s}</div></div><div style="text-align:right"><b>${c.rate.toFixed(2)} ₽</b> ${pct(ch)}</div></div>);
+  });
+
+  const kl = document.getElementById('cryList'); kl.innerHTML = '';
+  Object.keys(D.crypto).sort(byFav).forEach(s => {
+    const c = D.crypto[s];
+    kl.insertAdjacentHTML('beforeend',
+      <div class="row">${starBtn(s)}<div class="main" onclick="openAsset('${s}')"><b>${esc(c.name)}</b><div class="sm">${fmtN(c.cap)} $ • ${pct(c.ch24)}</div></div><div style="text-align:right"><b>$${fmtN(c.price)}</b></div></div>);
+  });
+
+  const ml = document.getElementById('metList'); ml.innerHTML = '';
+  Object.keys(D.metals).sort(byFav).forEach(s => {
+    const m = D.metals[s];
+    ml.insertAdjacentHTML('beforeend',
+      <div class="row">${starBtn(s)}<div class="main" onclick="openAsset('${s}')"><b>${esc(m.name)}</b><div class="sm">${pct(m.ch24)} за день</div></div><div style="text-align:right"><b>$${m.ounce.toFixed(2)}/унц</b><div class="sm">${m.rub_gram.toFixed(0)} ₽/г</div></div></div>);
+  });
+
+  loadNews(); loadPort(); loadAlerts();
 }
 
-function swap() {
-  const f = document.getElementById("from"), t = document.getElementById("to");
-  const tmp = f.value; f.value = t.value; t.value = tmp;
-  convert();
-}
-
-function convert() {
-  const amount = +document.getElementById("amount").value || 0;
-  const from = document.getElementById("from").value;
-  const to = document.getElementById("to").value;
-  if (!rates[from] || !rates[to]) return;
-  const r = amount * rates[from] / rates[to];
-  document.getElementById("result").textContent =
-    ${amount.toLocaleString("ru-RU")} ${from} = ${r.toLocaleString("ru-RU", {maximumFractionDigits: 2})} ${to};
-}
-document.getElementById("amount").addEventListener("input", convert);
-document.getElementById("from").addEventListener("change", convert);
-document.getElementById("to").addEventListener("change", convert);
-
-async function drawChart() {
-  const hist = await (await fetch("/api/history/" + encodeURIComponent(chartCode))).json();
-  if (!hist.length) return;
-  const ctx = document.getElementById("chart");
-  if (chart) chart.destroy();
-  const first = hist[0].value, last = hist[hist.length - 1].value;
-  const color = last >= first ? "#4dd97a" : "#ff6b6b";
-  const grad = ctx.getContext("2d");
-  const fill = grad.createLinearGradient(0, 0, 0, 200);
-  fill.addColorStop(0, color + "55");
-  fill.addColorStop(1, color + "00");
-  chart = new Chart(ctx, {
-    type: "line",
-    data: { labels: hist.map(p => p.date.slice(5)),
-            datasets: [{ data: hist.map(p => p.value),
-            borderColor: color, backgroundColor: fill,
-                         fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2 }] },
-    options: { plugins: { legend: { display: false } },
-               scales: { x: { ticks: { color: "#6d7f93", maxTicksLimit: 6 } },
-                         y: { ticks: { color: "#6d7f93" } } } }
+function loadNews(){
+  fetch('/api/news').then(r => r.json()).then(j => {
+    document.getElementById('news').innerHTML =
+      j.items.map(x => <div class="newsline">${esc(x)}</div>).join('');
   });
 }
 
-function setDir(d) {
-  dir = d;
-  document.getElementById("dirBelow").classList.toggle("active", d === "ниже");
-  document.getElementById("dirAbove").classList.toggle("active", d === "выше");
+function openAsset(sym){
+  const a = allAssets()[sym]; if (!a) return;
+  sel = sym; chartDays = '30';
+  let stats = '', price = '';
+  if (a.type === 'cry'){
+    const c = D.crypto[sym];
+    price = <div style="font-size:26px;font-weight:700;margin:6px 0">$${fmtN(c.price)} ${pct(c.ch24)}</div>;
+    stats = <div class="grid">
+      <div class="stat"><div class="l">Капитализация</div><div class="v">${fmtN(c.cap)} $</div></div>
+      <div class="stat"><div class="l">Объём 24ч</div><div class="v">${fmtN(c.vol)} $</div></div>
+      <div class="stat"><div class="l">В обороте</div><div class="v">${fmtN(c.supply)} ${sym}</div></div>
+      <div class="stat"><div class="l">Макс. предложение</div><div class="v">${c.max_supply ? fmtN(c.max_supply) : 'не ограничено'}</div></div>
+      <div class="stat"><div class="l">Максимум за всё время</div><div class="v">$${fmtN(c.ath)} (${c.ath_ch.toFixed(1)}%)</div></div>
+      <div class="stat"><div class="l">Ранг</div><div class="v">#${c.rank || '—'}</div></div>
+      <div class="stat"><div class="l">7 дней</div><div class="v">${pct(c.ch7)}</div></div>
+      <div class="stat"><div class="l">30 дней</div><div class="v">${pct(c.ch30)}</div></div></div>;
+  } else if (a.type === 'met'){
+    const m = D.metals[sym];
+    price = <div style="font-size:26px;font-weight:700;margin:6px 0">$${m.ounce.toFixed(2)}/унция ${pct(m.ch24)}</div>;
+    stats = <div class="grid">
+      <div class="stat"><div class="l">За грамм</div><div class="v">$${m.gram.toFixed(2)}</div></div>
+      <div class="stat"><div class="l">За грамм в рублях</div><div class="v">${m.rub_gram.toFixed(0)} ₽</div></div></div>;
+  } else {
+    const c = D.currencies[sym];
+    const ch = c.prev ? (c.rate - c.prev) / c.prev * 100 : 0;
+    price = <div style="font-size:26px;font-weight:700;margin:6px 0">${c.rate.toFixed(2)} ₽ ${pct(ch)}</div>;
+  }
+  document.getElementById('sheet').innerHTML =
+    <div style="display:flex;justify-content:space-between"><b style="font-size:19px">${esc(a.name)} (${sym})</b>
+     <span>${starBtn(sym)}<button class="btn2" onclick="closeM()">✕</button></span></div> +
+    price + stats +
+    <div class="pills" id="per"></div>
+     <svg id="ch" viewBox="0 0 300 120" width="100%" height="140" style="background:var(--card2);border-radius:10px"></svg> +
+    <div class="pills"><button onclick="loadAnalysis()">🤖 Анализ</button><button onclick="loadForecast(7)">🔮 Прогноз 7д</button>
+     <button onclick="loadForecast(30)">🔮 30д ${isPro ? '' : '⭐'}</button></div>
+     <div id="ana"></div> +
+    <div style="margin-top:12px"><div class="sm" style="margin-bottom:6px">Алерты</div>
+      <div style="display:flex;gap:8px"><input id="mP" type="number" placeholder="Цена" style="flex:1">
+      <select id="mD" style="flex:1"><option value="above">выше</option><option value="below">ниже</option></select></div>
+      <button class="btn" onclick="mAlert()">Поставить алерт</button></div> +
+    (uid ? <div style="margin-top:10px"><div class="sm" style="margin-bottom:6px">В портфель</div>
+      <div style="display:flex;gap:8px"><input id="mA" type="number" placeholder="Количество" style="flex:1">
+      <button class="btn" style="width:auto;margin:0;padding:11px 18px" onclick="mPort()">Добавить</button></div></div> : '');
+  document.getElementById('m').classList.add('open');
+  drawPeriods(); loadChart('30');
 }
-setDir("ниже");
 
-async function addAlert() {
-  if (!uid) { tg.showAlert("Открой приложение через бота 🙂"); return; }
-  const code = document.getElementById("alertCode").value;
-  const body = { user_id: uid, code, value: +document.getElementById("alertValue").value, dir };
-  const r = await fetch("/api/alert", { method: "POST",
-    headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) });
-  if (r.status === 402) {
-    tg.showAlert("Лимит алертов исчерпан. Премиум — командой /premium ⭐");
-  } else if (r.ok) {
-    tg.HapticFeedback.notificationOccurred("success");
-    renderAlerts();
-  } else { tg.showAlert("Не получилось создать алерт"); }
+function drawPeriods(){
+  const names = {'1': '1Д', '7': '7Д', '30': '1М', '365': '1Г'};
+  document.getElementById('per').innerHTML = Object.keys(names).map(d =>
+    <button class="${d === chartDays ? 'on' : ''}" onclick="loadChart('${d}')">${names[d]}</button>).join('');
 }
 
-async function renderAlerts() {
+function loadChart(d){
+  chartDays = d; drawPeriods();
+  const svg = document.getElementById('ch');
+  svg.innerHTML = '<text x="120" y="60" fill="#8fa3c8" font-size="11">загрузка…</text>';
+  fetch(/api/chart?symbol=${sel}&days=${d}).then(r => r.json())
+    .then(j => draw((j.series && j.series[sel]) || [], 'ch'));
+}
+
+function draw(pts, svgId){
+  const svg = document.getElementById(svgId);
+  if (!pts || !pts.length){ svg.innerHTML = '<text x="70" y="60" fill="#8fa3c8" font-size="11">нет данных</text>'; return; }
+  const ys = pts.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys);
+  const X = i => 5 + i * 290 / (pts.length - 1 || 1);
+  const Y = v => 110 - (v - lo) / (hi - lo + 1e-9) * 100;
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
+  const up = ys[ys.length - 1] >= ys[0];
+  svg.innerHTML = <path d="${path}" fill="none" stroke="${up ? '#31c48d' : '#f05252'}" stroke-width="2"/>
+    <text x="8" y="14" fill="#8fa3c8" font-size="10">${fmtN(hi)}</text>
+    <text x="8" y="114" fill="#8fa3c8" font-size="10">${fmtN(lo)}</text>;
+}
+
+function loadAnalysis(){
+  const el = document.getElementById('ana');
+  el.innerHTML = '<div class="sum">Считаю…</div>';
+  fetch('/api/analyze/' + sel).then(r => r.json()).then(j => {
+    if (j.error){ el.innerHTML = '<div class="sum">Нет данных для анализа.</div>'; return; }
+    el.innerHTML = <div class="card" style="margin:10px 0 0">
+      <b>Вероятность роста: ~${j.prob}% — ${esc(j.verdict)}</b>
+      <div class="sum" style="margin-top:6px">${j.reasons.map(esc).join('<br>')}</div>
+      <div class="sum" style="margin-top:6px">RSI ${j.rsi} • 7д ${j.ch7 > 0 ? '+' : ''}${j.ch7}% • 30д ${j.ch30 > 0 ? '+' : ''}${j.ch30}%</div>
+      <div class="sum" style="margin-top:6px;color:var(--mut)">${esc(j.disclaimer)}</div></div>;
+  });
+}
+function loadForecast(days){
+  const el = document.getElementById('ana');
+  el.innerHTML = '<div class="sum">Считаю…</div>';
+  fetch(/api/forecast/${sel}?days=${days}&uid=${uid || 0}).then(r => r.json()).then(j => {
+    if (j.error === 'premium'){
+      el.innerHTML = <div class="card" style="margin:10px 0 0">
+        <b>⭐ Прогноз на 30 дней — премиум</b>
+        <div class="sum" style="margin-top:6px">${esc(j.text)}</div>
+        <button class="btnGold" onclick="openPremium()">Оформить за 25 ⭐</button></div>;
+      return;
+    }
+    if (j.error){ el.innerHTML = '<div class="sum">Нет данных для прогноза.</div>'; return; }
+    el.innerHTML = <div class="card" style="margin:10px 0 0">
+      <b>🔮 Прогноз на ${days === 30 ? '30' : '7'} дней: вероятность роста ~${j.prob}% — ${esc(j.verdict)}</b>
+      <div class="sum" style="margin-top:6px">Ожидаемая цена: ${fmtN(j.expected)}<br>
+      Коридор (90% случаев): ${fmtN(j.low)} — ${fmtN(j.high)}</div>
+      <div class="sum" style="margin-top:6px;color:var(--mut)">${esc(j.disclaimer)}</div></div>;
+  });
+}
+
+function mAlert(){
+  const p = +document.getElementById('mP').value;
+  if (!p || !uid) return;
+  fetch(/api/alert?uid=${uid}, {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({asset: sel, price: p, dir: document.getElementById('mD').value})})
+    .then(() => { closeM(); loadAlerts(); });
+}
+
+function mPort(){
+  const a = +document.getElementById('mA').value;
+  if (!a || !uid) return;
+  fetch(/api/port?uid=${uid}, {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({asset: sel, amount: a})}).then(() => { closeM(); loadPort(); });
+}
+
+function loadPort(){
+  if (!uid){
+    document.getElementById('portSum').textContent = 'Открой приложение через бота, чтобы работали портфель и алерты.';
+    return;
+  }
+  fetch(/api/port?uid=${uid}).then(r => r.json()).then(j => {
+    document.getElementById('portSum').innerHTML =
+      Общая стоимость: <b>${fmtN(j.total_usd)} $ (${fmtN(j.total_rub)} ₽)</b> +
+      (j.items.length ? '<br>' + j.items.map(i => ${esc(i.name)}: ${pct(i.ch7)} за неделю).join(' • ') : '');
+    document.getElementById('portList').innerHTML = j.items.map(i =>
+      <div class="row"><div><b>${esc(i.name)}</b><div class="sm">${i.amount} ${i.asset} • доля ${i.share}%</div></div>
+       <div style="text-align:right"><b>${fmtN(i.usd)} $</b> ${pct(i.ch7)}
+       <button class="del" onclick="delPort('${i.asset}')">✕</button></div></div>).join('');
+  });
+}
+
+function addPort(){
+  const a = +document.getElementById('pAmt').value;
+  if (!a || !uid) return;
+  fetch(/api/port?uid=${uid}, {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({asset: document.getElementById('pA').value, amount: a})}).then(() => loadPort());
+}
+
+function delPort(s){
+  fetch(/api/port?uid=${uid}&asset=${s}, {method: 'DELETE'}).then(() => loadPort());
+}
+
+function exportCsv(){
   if (!uid) return;
-  const list = await (await fetch(/api/alerts?user_id=${uid})).json();
-  document.getElementById("alertList").innerHTML = list.length
-    ? list.map((a, i) =>
-      <div class="alert-item"><span>${nameOf(a.code)} — ${a.dir} ${a.value} ${unitOf(a.code)}</span>
-       <button class="del" onclick="delAlert(${i})">✕</button></div>).join("")
-    : <div class="unit" style="color:#6d7f93;font-size:13px">Пока нет алертов</div>;
+  window.open(/api/port/export?uid=${uid}, '_blank');
 }
-async function delAlert(i) {
-  await fetch("/api/alert/delete", { method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({ user_id: uid, index: i }) });
-  renderAlerts();
+
+function name(s){ const a = allAssets(); return a[s] ? a[s].name : s; }
+
+function loadAlerts(){
+  if (!uid) return;
+  fetch(/api/alert?uid=${uid}).then(r => r.json()).then(j => {
+    document.getElementById('alList').innerHTML = (j.alerts || []).map(a =>
+      <div class="row"><div><b>${esc(name(a.asset))}</b><div class="sm">${a.dir === 'above' ? 'выше' : 'ниже'} ${fmtN(a.price)}</div></div>
+       <div><button class="del" onclick="delAlert('${a.asset}',${a.price})">✕</button></div></div>).join('');
+    document.getElementById('alHist').innerHTML = (j.history || []).map(h =>
+      <div class="newsline">✅ ${esc(name(h.asset))} ${h.dir === 'above' ? 'выше' : 'ниже'} ${fmtN(h.price)} — ${new Date(h.at * 1000).toLocaleDateString('ru-RU')}</div>).join('')
+      || 'Пока ничего не срабатывало.';
+  });
 }
-load();
+function addAlert(){
+  const p = +document.getElementById('aP').value;
+  if (!p || !uid) return;
+  fetch(/api/alert?uid=${uid}, {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({asset: document.getElementById('aA').value, price: p,
+                          dir: document.getElementById('aD').value})}).then(() => loadAlerts());
+}
+
+function delAlert(s, p){
+  fetch(/api/alert?uid=${uid}&asset=${s}&price=${p}, {method: 'DELETE'}).then(() => loadAlerts());
+}
+
+['cvAmt','cvA','cvB'].forEach(id => document.getElementById(id).addEventListener('change', convert));
+fetch('/api/data?uid=' + uid).then(r => r.json()).then(j => {
+  D = j; isPro = !!j.premium; render(); convert(); loadFavs();
+});
 </script>
 </body>
 </html>
