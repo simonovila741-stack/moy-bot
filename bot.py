@@ -745,7 +745,7 @@ def bot_loop():
             r = http(TG + "/getUpdates?timeout=30&offset=" + str(offset), timeout=40)
             if r:
                 for u in r.json().get("result", []):
-                  offset = u["update_id"] + 1
+                    offset = u["update_id"] + 1
                     if u.get("pre_checkout_query"):
                         requests.post(TG + "/answerPreCheckoutQuery",
                                       json={"pre_checkout_query_id": u["pre_checkout_query"]["id"],
