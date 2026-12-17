@@ -14,7 +14,7 @@ GR = 31.1035  # граммов в тройской унции
 PREMIUM_PRICE = 25   # звёзд
 PREMIUM_DAYS = 30    # дней подписки
 
-app = Flask(name)
+app = Flask(__name__)
 
 CRYPTOS = {
     "BTC": ("bitcoin", "Биткоин"), "ETH": ("ethereum", "Эфириум"),
