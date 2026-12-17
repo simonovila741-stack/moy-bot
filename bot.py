@@ -222,7 +222,7 @@ def forecast(sym, horizon=7):
         return None
     rets = [(prices[i] - prices[i - 1]) / prices[i - 1] for i in range(1, len(prices))]
     mu = sum(rets) / len(rets)
-    sigma = (sum((r - mu)  2 for r in rets) / len(rets))  0.5
+    sigma = (sum((r - mu) ** 2 for r in rets) / len(rets))  0.5
     price = prices[-1]
     expected = price * (1 + mu) ** horizon
     spread = 1.645 * sigma * price * (horizon ** 0.5)
