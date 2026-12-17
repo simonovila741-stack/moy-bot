@@ -358,7 +358,7 @@ def handle(m):
                              "\nСейчас: " + str(f["price"]) +
                              "\nОжидается: " + str(f["expected"]) +
                              "\nКоридор: от " + str(f["low"]) + " до " + str(f["high"]))
-        else:
+            else:
                 send_message(chat_id, "Пока не хватает данных для прогноза, попробуй чуть позже.")
     else:
         send_message(chat_id, "Напиши /start, чтобы открыть приложение, или /premium — чтобы узнать про Premium.", kb)
